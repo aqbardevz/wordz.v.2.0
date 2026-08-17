@@ -1,0 +1,221 @@
+/* Color tokens. Light palette lives on bare :root; dark overrides only the
+   semantic tokens (plus the handful of raw-scale tokens components read
+   directly — gray-100 and the green heat-map steps) under [data-theme]
+   and prefers-color-scheme. Components should consume the semantic tokens
+   at the bottom, not the raw palette above it. */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Base ---- */
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* ---- Neutral scale (default gray) ---- */
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+
+  /* ---- Accent: green ---- */
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-200: #bbf7d0;
+  --color-green-300: #86efac;
+  --color-green-400: #4ade80;
+  --color-green-500: #22c55e;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-green-800: #166534;
+  --color-green-900: #14532d;
+
+  /* ---- Accent: blue ---- */
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+
+  /* ---- Default status colors ---- */
+  --color-red-50: #fef2f2;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-amber-50: #fffbeb;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+
+  /* ================= Semantic tokens — use these in components ================= */
+
+  /* Surfaces */
+  --color-bg: var(--color-white);
+  --color-bg-subtle: var(--color-gray-50);
+  --color-surface: var(--color-white);
+  --color-surface-hover: var(--color-gray-50);
+
+  /* Text */
+  --color-text: var(--color-black);
+  --color-text-secondary: var(--color-gray-600);
+  --color-text-muted: var(--color-gray-400);
+  --color-text-inverse: var(--color-white);
+
+  /* Borders */
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-300);
+
+  /* Primary action (black/white) */
+  --color-primary: var(--color-black);
+  --color-primary-hover: var(--color-gray-800);
+  --color-primary-active: var(--color-gray-900);
+  --color-on-primary: var(--color-white);
+
+  /* Accent — green */
+  --color-accent-green: var(--color-green-500);
+  --color-accent-green-hover: var(--color-green-600);
+  --color-accent-green-active: var(--color-green-700);
+  --color-accent-green-bg: var(--color-green-50);
+
+  /* Accent — blue */
+  --color-accent-blue: var(--color-blue-500);
+  --color-accent-blue-hover: var(--color-blue-600);
+  --color-accent-blue-active: var(--color-blue-700);
+  --color-accent-blue-bg: var(--color-blue-50);
+
+  /* Feedback */
+  --color-success: var(--color-green-600);
+  --color-success-bg: var(--color-green-50);
+  --color-info: var(--color-blue-600);
+  --color-info-bg: var(--color-blue-50);
+  --color-error: var(--color-red-600);
+  --color-error-bg: var(--color-red-50);
+  --color-warning: var(--color-amber-600);
+  --color-warning-bg: var(--color-amber-50);
+
+  /* Focus */
+  --color-focus-ring: var(--color-blue-500);
+}
+
+/* ================= Dark theme =================
+   Applies when the OS prefers dark and the user hasn't explicitly chosen
+   light, OR when the user has explicitly chosen dark — see ThemeToggle,
+   which only ever sets data-theme to "light" or "dark" (never removes it
+   once touched) and the inline init script in the root layout that
+   applies a stored choice before first paint. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* Raw-scale tokens read directly by ActivityHeatmap/CountCard */
+    --color-gray-100: #1f1f23;
+    --color-green-200: #14532d;
+    --color-green-300: #166534;
+    --color-green-500: #22c55e;
+    --color-green-700: #4ade80;
+
+    /* Surfaces */
+    --color-bg: #0a0a0a;
+    --color-bg-subtle: #141416;
+    --color-surface: #18181b;
+    --color-surface-hover: #202024;
+
+    /* Text */
+    --color-text: #f5f5f5;
+    --color-text-secondary: #a1a1aa;
+    --color-text-muted: #71717a;
+    --color-text-inverse: #0a0a0a;
+
+    /* Borders */
+    --color-border: #27272a;
+    --color-border-strong: #3f3f46;
+
+    /* Primary action (flipped: light on dark) */
+    --color-primary: #f5f5f5;
+    --color-primary-hover: #d4d4d8;
+    --color-primary-active: #a1a1aa;
+    --color-on-primary: #0a0a0a;
+
+    /* Accent — green */
+    --color-accent-green: #4ade80;
+    --color-accent-green-hover: #86efac;
+    --color-accent-green-active: #bbf7d0;
+    --color-accent-green-bg: #14532d80;
+
+    /* Accent — blue */
+    --color-accent-blue: #60a5fa;
+    --color-accent-blue-hover: #93c5fd;
+    --color-accent-blue-active: #bfdbfe;
+    --color-accent-blue-bg: #1e3a8a80;
+
+    /* Feedback */
+    --color-success: #4ade80;
+    --color-success-bg: #14532d80;
+    --color-info: #60a5fa;
+    --color-info-bg: #1e3a8a80;
+    --color-error: #f87171;
+    --color-error-bg: #7f1d1d80;
+    --color-warning: #fbbf24;
+    --color-warning-bg: #78350f80;
+
+    /* Focus */
+    --color-focus-ring: #60a5fa;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-gray-100: #1f1f23;
+  --color-green-200: #14532d;
+  --color-green-300: #166534;
+  --color-green-500: #22c55e;
+  --color-green-700: #4ade80;
+
+  --color-bg: #0a0a0a;
+  --color-bg-subtle: #141416;
+  --color-surface: #18181b;
+  --color-surface-hover: #202024;
+
+  --color-text: #f5f5f5;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #71717a;
+  --color-text-inverse: #0a0a0a;
+
+  --color-border: #27272a;
+  --color-border-strong: #3f3f46;
+
+  --color-primary: #f5f5f5;
+  --color-primary-hover: #d4d4d8;
+  --color-primary-active: #a1a1aa;
+  --color-on-primary: #0a0a0a;
+
+  --color-accent-green: #4ade80;
+  --color-accent-green-hover: #86efac;
+  --color-accent-green-active: #bbf7d0;
+  --color-accent-green-bg: #14532d80;
+
+  --color-accent-blue: #60a5fa;
+  --color-accent-blue-hover: #93c5fd;
+  --color-accent-blue-active: #bfdbfe;
+  --color-accent-blue-bg: #1e3a8a80;
+
+  --color-success: #4ade80;
+  --color-success-bg: #14532d80;
+  --color-info: #60a5fa;
+  --color-info-bg: #1e3a8a80;
+  --color-error: #f87171;
+  --color-error-bg: #7f1d1d80;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #78350f80;
+
+  --color-focus-ring: #60a5fa;
+}

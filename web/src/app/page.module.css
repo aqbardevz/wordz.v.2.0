@@ -1,0 +1,37 @@
+.page {
+  padding-block: var(--space-12);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.sectionTitle {
+  margin-bottom: 0;
+  font-size: var(--font-size-2xl);
+}
+
+.quickCheckButton {
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  transition: border-color var(--duration-base) var(--ease-default);
+}
+
+.quickCheckButton:hover {
+  border-color: var(--color-text-secondary);
+}

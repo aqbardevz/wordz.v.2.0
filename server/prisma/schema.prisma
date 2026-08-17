@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id            String        @id @default(cuid())
+  title         String        @unique
+  subcategories Subcategory[]
+}
+
+model Subcategory {
+  id         String   @id @default(cuid())
+  title      String
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+  words      Word[]
+
+  @@unique([categoryId, title])
+}
+
+model Word {
+  id            String      @id @default(cuid())
+  word          String
+  transcription String
+  translation   String
+  subcategoryId String
+  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
+}
+
+model Device {
+  id        String          @id @default(cuid())
+  token     String          @unique
+  createdAt DateTime        @default(now())
+  cards     Card[]
+  studyLogs StudyLogEntry[]
+}
+
+model Card {
+  id             String @id @default(cuid())
+  deviceId       String
+  device         Device @relation(fields: [deviceId], references: [id])
+  wordId         String
+  category       String
+  subcategory    String
+  repetitions    Int
+  easeFactor     Float
+  interval       Int
+  dueDate        String
+  lastReviewedAt String
+
+  @@unique([deviceId, wordId])
+}
+
+model StudyLogEntry {
+  id       String @id @default(cuid())
+  deviceId String
+  device   Device @relation(fields: [deviceId], references: [id])
+  date     String
+  count    Int
+
+  @@unique([deviceId, date])
+}

@@ -1,0 +1,18 @@
+.page {
+  padding-block: var(--space-12);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.back:hover {
+  color: var(--color-text);
+}
+
+.title {
+  margin-bottom: var(--space-8);
+}
