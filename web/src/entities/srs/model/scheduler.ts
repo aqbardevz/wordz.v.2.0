@@ -32,13 +32,19 @@ export function reviewCard(
   const easeFactor = existing?.easeFactor ?? DEFAULT_EASE_FACTOR;
 
   if (grade === "again") {
+    // Stays due *today* (not +1 day) — a lapsed card should come back
+    // around in the same day's session, whether that's later in the same
+    // sitting (client-side requeue) or after leaving and reopening the
+    // app the same day (server-side dueDate has to agree, or the word
+    // silently vanishes from "today" until the next calendar day).
     return {
       ...word,
       repetitions: 0,
       easeFactor: Math.max(MIN_EASE_FACTOR, easeFactor - 0.2),
-      interval: 1,
-      dueDate: addDays(today, 1),
+      interval: 0,
+      dueDate: toIsoDate(today),
       lastReviewedAt: toIsoDate(today),
+      lastGrade: grade,
     };
   }
 
@@ -58,39 +64,10 @@ export function reviewCard(
     interval,
     dueDate: addDays(today, interval),
     lastReviewedAt: toIsoDate(today),
+    lastGrade: grade,
   };
 }
 
 export function isKnown(card: CardState): boolean {
   return card.repetitions >= KNOWN_REPETITIONS_THRESHOLD;
-}
-
-// For words the user already knows going in — skips the SM-2 ramp-up and
-// puts the card straight into "known" state, well outside the review grind.
-const KNOWN_INTERVAL_DAYS = 180;
-
-export function markKnown(word: WordRef, today: Date = new Date()): CardState {
-  return {
-    ...word,
-    repetitions: KNOWN_REPETITIONS_THRESHOLD,
-    easeFactor: DEFAULT_EASE_FACTOR,
-    interval: KNOWN_INTERVAL_DAYS,
-    dueDate: addDays(today, KNOWN_INTERVAL_DAYS),
-    lastReviewedAt: toIsoDate(today),
-  };
-}
-
-// For quick-check "don't know" — records that the word has been triaged
-// (so quick-check stops asking about it) without pretending any SM-2
-// progress happened. Same starting point as a word with no card at all,
-// so it still shows up in normal study sessions.
-export function markUnknown(word: WordRef, today: Date = new Date()): CardState {
-  return {
-    ...word,
-    repetitions: 0,
-    easeFactor: DEFAULT_EASE_FACTOR,
-    interval: 0,
-    dueDate: toIsoDate(today),
-    lastReviewedAt: toIsoDate(today),
-  };
 }

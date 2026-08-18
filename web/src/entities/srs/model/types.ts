@@ -9,4 +9,5 @@ export type CardState = {
   interval: number;
   dueDate: string;
   lastReviewedAt: string;
+  lastGrade: Grade;
 };

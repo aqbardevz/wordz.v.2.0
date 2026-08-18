@@ -33,17 +33,19 @@ model Word {
 }
 
 model Device {
-  id        String          @id @default(cuid())
-  token     String          @unique
-  createdAt DateTime        @default(now())
-  cards     Card[]
-  studyLogs StudyLogEntry[]
+  id              String           @id @default(cuid())
+  token           String           @unique
+  createdAt       DateTime         @default(now())
+  dailyWordsLimit Int              @default(15)
+  cards           Card[]
+  studyLogs       StudyLogEntry[]
+  dailyBatchItems DailyBatchItem[]
 }
 
 model Card {
-  id             String @id @default(cuid())
+  id             String  @id @default(cuid())
   deviceId       String
-  device         Device @relation(fields: [deviceId], references: [id])
+  device         Device  @relation(fields: [deviceId], references: [id])
   wordId         String
   category       String
   subcategory    String
@@ -52,8 +54,27 @@ model Card {
   interval       Int
   dueDate        String
   lastReviewedAt String
+  lastGrade      String?
 
   @@unique([deviceId, wordId])
+}
+
+// A frozen snapshot of "today's words" — computed once per device per
+// day and then left alone, so the pool the user sees stays fixed for the
+// whole day regardless of how many times the page reloads. Words graded
+// well leave the review cycle (their Card just won't be due again soon);
+// anything not resolved today naturally reappears in tomorrow's freshly
+// frozen batch because it's still not "learned".
+model DailyBatchItem {
+  id       String @id @default(cuid())
+  deviceId String
+  device   Device @relation(fields: [deviceId], references: [id])
+  date     String
+  wordId   String
+  kind     String
+  position Int
+
+  @@unique([deviceId, date, wordId])
 }
 
 model StudyLogEntry {

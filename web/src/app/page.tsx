@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { getCategories } from "@/entities/category";
 import { Container } from "@/shared/ui/Container/Container";
 import { ActivityHeatmap } from "@/widgets/main/ActivityHeatmap";
 import { CategoriesGrid } from "@/widgets/main/CategoriesGrid";
 import { StatsOverview } from "@/widgets/main/StatsOverview";
+import { StudyCta } from "@/widgets/main/StudyCta";
 import styles from "./page.module.css";
 
 export default async function Home() {
@@ -16,15 +16,11 @@ export default async function Home() {
   return (
     <div className={styles.page}>
       <Container className={styles.sections}>
+        <StudyCta />
         <StatsOverview totalWords={totalWords} />
         <ActivityHeatmap />
         <section>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Categories</h2>
-            <Link href="/quick-check" className={styles.quickCheckButton}>
-              Quick check
-            </Link>
-          </div>
+          <h2 className={styles.sectionTitle}>Categories</h2>
           <CategoriesGrid categories={categories} />
         </section>
       </Container>

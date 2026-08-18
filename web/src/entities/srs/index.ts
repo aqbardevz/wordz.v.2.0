@@ -1,4 +1,4 @@
-export { reviewCard, isKnown, markKnown, markUnknown } from "./model/scheduler";
+export { reviewCard, isKnown } from "./model/scheduler";
 export { getWordId } from "./model/wordId";
 export {
   getAllCards,
@@ -7,6 +7,10 @@ export {
   getStudyLog,
   logReview,
   subscribe,
+  getTodayQueue,
+  getSettings,
+  updateDailyWordsLimit,
 } from "./model/repository";
+export type { TodayWord, TodayQueue } from "./model/repository";
 export { useSrsReady } from "./model/useSrsReady";
 export type { CardState, Grade } from "./model/types";

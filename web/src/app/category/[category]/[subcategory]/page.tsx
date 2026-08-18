@@ -28,15 +28,7 @@ export default async function SubcategoryPage({
         >
           ← {categoryTitle}
         </Link>
-        <div className={styles.header}>
-          <h1 className={styles.title}>{subcategoryTitle}</h1>
-          <Link
-            href={`/category/${encodeURIComponent(categoryTitle)}/${encodeURIComponent(subcategoryTitle)}/learn`}
-            className={styles.studyButton}
-          >
-            Study this list
-          </Link>
-        </div>
+        <h1 className={styles.title}>{subcategoryTitle}</h1>
         <WordsTable
           words={words}
           category={categoryTitle}

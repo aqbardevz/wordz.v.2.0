@@ -1,4 +1,4 @@
-import type { CardState } from "./types";
+import type { CardState, Grade } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const CHANGE_EVENT = "srs-store-changed";
@@ -35,23 +35,27 @@ function authedFetch(path: string, init?: RequestInit): Promise<Response> {
 // silently and leave the server out of sync with what the user sees. One
 // retry covers transient blips (e.g. the API restarting); anything past
 // that is logged so it's at least visible in the console instead of just
-// reverting on the next reload.
+// reverting on the next reload. Returns whether it actually succeeded, so
+// callers that need to tell the user (e.g. a settings form) can — a 4xx
+// (bad input) fails fast without retrying, since retrying won't help.
 async function persist(
   path: string,
   init: RequestInit,
   context: string,
-): Promise<void> {
+): Promise<boolean> {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const res = await authedFetch(path, init);
-      if (res.ok) return;
+      if (res.ok) return true;
       console.error(`[srs] ${context} failed (attempt ${attempt}): HTTP ${res.status}`);
+      if (res.status >= 400 && res.status < 500) return false;
     } catch (error) {
       console.error(`[srs] ${context} failed (attempt ${attempt}):`, error);
     }
     if (attempt === 1) await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   console.error(`[srs] ${context} did not persist after retrying`);
+  return false;
 }
 
 async function hydrate(): Promise<void> {
@@ -117,4 +121,40 @@ export function logReview(date: Date = new Date()): void {
   };
   emitChange();
   void persist("/api/srs/study-log/today", { method: "POST" }, "log review");
+}
+
+export type TodayWord = {
+  word: string;
+  transcription: string;
+  translation: string;
+  category: string;
+  subcategory: string;
+  status: "pending" | "done";
+  lastGrade: Grade | null;
+};
+
+export type TodayQueue = {
+  due: TodayWord[];
+  new: TodayWord[];
+  dailyWordsLimit: number;
+  dueBacklogTotal: number;
+  toLearnBacklogTotal: number;
+};
+
+export async function getTodayQueue(): Promise<TodayQueue> {
+  const res = await authedFetch("/api/srs/today");
+  return res.json();
+}
+
+export async function getSettings(): Promise<{ dailyWordsLimit: number }> {
+  const res = await authedFetch("/api/srs/settings");
+  return res.json();
+}
+
+export async function updateDailyWordsLimit(value: number): Promise<boolean> {
+  return persist(
+    "/api/srs/settings",
+    { method: "PATCH", body: JSON.stringify({ dailyWordsLimit: value }) },
+    "update daily words limit",
+  );
 }

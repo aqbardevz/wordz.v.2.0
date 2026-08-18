@@ -1,0 +1,55 @@
+.dialog {
+  /* Native <dialog> centers itself via the UA stylesheet's `margin: auto`
+     on a `position: fixed/absolute; inset: 0` box — the project's CSS
+     reset zeroes all margins by default, so it's reasserted explicitly
+     here instead of relying on the browser default surviving that. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  width: min(400px, calc(100vw - var(--space-8)));
+  height: fit-content;
+}
+
+.dialog::backdrop {
+  background-color: rgb(0 0 0 / 50%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-default);
+}
+
+.closeButton:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}

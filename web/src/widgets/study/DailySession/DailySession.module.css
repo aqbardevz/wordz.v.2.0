@@ -14,9 +14,22 @@
 }
 
 .progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   align-self: stretch;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+}
+
+.newBadge {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent-blue-bg);
+  color: var(--color-accent-blue);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
 }
 
 .flashcard {
@@ -39,18 +52,37 @@
   color: var(--color-text-secondary);
 }
 
-.decisions {
+.translation {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-blue);
+}
+
+.revealButton {
+  padding: var(--space-3) var(--space-8);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-default);
+}
+
+.revealButton:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.grades {
   display: flex;
   gap: var(--space-3);
   width: 100%;
 }
 
-.decisionButton {
+.gradeButton {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
@@ -62,27 +94,30 @@
     border-color var(--duration-base) var(--ease-default);
 }
 
-.key {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-regular);
-  opacity: 0.7;
-}
-
-.dontKnow {
+.again {
   background-color: var(--color-error-bg);
   color: var(--color-error);
 }
 
-.dontKnow:hover {
+.again:hover {
   border-color: var(--color-error);
 }
 
-.know {
+.good {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.good:hover {
+  border-color: var(--color-warning);
+}
+
+.easy {
   background-color: var(--color-accent-green-bg);
   color: var(--color-accent-green);
 }
 
-.know:hover {
+.easy:hover {
   border-color: var(--color-accent-green);
 }
 

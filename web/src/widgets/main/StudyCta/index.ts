@@ -1,0 +1,1 @@
+export { StudyCta } from "./StudyCta";
