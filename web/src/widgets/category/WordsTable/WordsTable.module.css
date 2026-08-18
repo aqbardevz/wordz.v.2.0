@@ -37,3 +37,7 @@
   color: var(--color-accent-green);
   font-weight: var(--font-weight-medium);
 }
+
+.pronounceCell {
+  width: 1%;
+}

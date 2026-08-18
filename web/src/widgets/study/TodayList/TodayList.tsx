@@ -3,6 +3,7 @@
 import { type MouseEvent, useState } from "react";
 import { IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 import type { Grade } from "@/entities/srs";
+import { PronounceButton } from "@/shared/ui/PronounceButton";
 import styles from "./TodayList.module.css";
 
 export type PlanItem = {
@@ -82,6 +83,10 @@ export function TodayList({ items, currentWordId }: TodayListProps) {
             >
               <span className={styles.word}>
                 {item.word}
+                <PronounceButton
+                  word={item.word}
+                  className={styles.pronounceButton}
+                />
                 {item.isNew && <span className={styles.newBadge}>New</span>}
                 {item.status === "pending" && item.lastGrade === "again" && (
                   <span className={styles.retryBadge}>↻ retry</span>

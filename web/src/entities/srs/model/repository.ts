@@ -2,6 +2,7 @@ import type { CardState, Grade } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const CHANGE_EVENT = "srs-store-changed";
+const SYNC_EVENT = "srs-sync-changed";
 
 // Fixed identity instead of a per-origin localStorage token — this is a
 // single-user app, and localStorage being scoped per-origin meant
@@ -17,6 +18,56 @@ let hydrating: Promise<void> | null = null;
 function emitChange(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+// Writes that give up (see persist() below) used to just log to the
+// console — the optimistic UI update stayed looking "saved" even though
+// the server never got it, so a flaky connection could silently drop a
+// graded card with zero indication. This tracks those failures so a UI
+// banner can surface them, with a bound retry that replays the exact same
+// write.
+export type SyncFailure = { id: string; message: string };
+
+let syncFailures: SyncFailure[] = [];
+const syncRetryFns: Record<string, () => void> = {};
+
+function emitSyncChange(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(SYNC_EVENT));
+}
+
+function setSyncFailure(id: string, message: string, retry: () => void): void {
+  syncRetryFns[id] = retry;
+  syncFailures = [...syncFailures.filter((f) => f.id !== id), { id, message }];
+  emitSyncChange();
+}
+
+function clearSyncFailure(id: string): void {
+  if (!(id in syncRetryFns)) return;
+  delete syncRetryFns[id];
+  syncFailures = syncFailures.filter((f) => f.id !== id);
+  emitSyncChange();
+}
+
+export function getSyncFailures(): SyncFailure[] {
+  return syncFailures;
+}
+
+export function subscribeSyncFailures(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(SYNC_EVENT, onStoreChange);
+  return () => window.removeEventListener(SYNC_EVENT, onStoreChange);
+}
+
+export function retrySyncFailure(id: string): void {
+  syncRetryFns[id]?.();
+}
+
+// Dismissing gives up on that write without retrying — the local cache
+// keeps its optimistic value until the next hydrate() overwrites it with
+// server truth, so the user has been warned and chose to move on.
+export function dismissSyncFailure(id: string): void {
+  clearSyncFailure(id);
 }
 
 function authedFetch(path: string, init?: RequestInit): Promise<Response> {
@@ -101,11 +152,22 @@ export function getCard(wordId: string): CardState | undefined {
 export function saveCard(card: CardState): void {
   cardsCache = { ...cardsCache, [card.wordId]: card };
   emitChange();
+
+  const failureId = `card:${card.wordId}`;
+  const displayWord = card.wordId.split("::").pop() ?? card.wordId;
   void persist(
     `/api/srs/cards/${encodeURIComponent(card.wordId)}`,
     { method: "PUT", body: JSON.stringify(card) },
     `save card ${card.wordId}`,
-  );
+  ).then((ok) => {
+    if (ok) clearSyncFailure(failureId);
+    else
+      setSyncFailure(
+        failureId,
+        `Couldn't save progress for "${displayWord}"`,
+        () => saveCard(card),
+      );
+  });
 }
 
 // Review counts per day (yyyy-mm-dd), used for the streak and heatmap.
@@ -120,7 +182,19 @@ export function logReview(date: Date = new Date()): void {
     [iso]: (studyLogCache[iso] ?? 0) + 1,
   };
   emitChange();
-  void persist("/api/srs/study-log/today", { method: "POST" }, "log review");
+
+  const failureId = `study-log:${iso}`;
+  void persist(
+    "/api/srs/study-log/today",
+    { method: "POST" },
+    "log review",
+  ).then((ok) => {
+    if (ok) clearSyncFailure(failureId);
+    else
+      setSyncFailure(failureId, "Couldn't save today's review count", () =>
+        logReview(date),
+      );
+  });
 }
 
 export type TodayWord = {

@@ -13,6 +13,7 @@ import {
   saveCard,
   useSrsReady,
 } from "@/entities/srs";
+import { PronounceButton } from "@/shared/ui/PronounceButton";
 import { type PlanItem, TodayList } from "../TodayList";
 import styles from "./DailySession.module.css";
 
@@ -208,7 +209,10 @@ export function DailySession() {
         </p>
 
         <div className={styles.flashcard}>
-          <p className={styles.word}>{current.word}</p>
+          <div className={styles.wordRow}>
+            <p className={styles.word}>{current.word}</p>
+            <PronounceButton word={current.word} />
+          </div>
           <p className={styles.transcription}>{current.transcription}</p>
           {isFlipped && (
             <p className={styles.translation}>{current.translation}</p>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import "@/shared/styles/globals.css";
+import { SyncStatusToast } from "@/widgets/layout/SyncStatusToast";
 import { ThemeToggle } from "@/widgets/layout/ThemeToggle";
 import { THEME_COOKIE } from "@/widgets/layout/ThemeToggle/theme";
 
@@ -18,6 +19,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-theme={theme}>
       <body>
         <ThemeToggle />
+        <SyncStatusToast />
         {children}
       </body>
     </html>

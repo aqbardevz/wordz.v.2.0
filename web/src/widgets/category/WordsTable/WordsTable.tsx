@@ -2,6 +2,7 @@
 
 import type { Word } from "@/entities/category";
 import { getCard, getWordId, isKnown, useSrsReady } from "@/entities/srs";
+import { PronounceButton } from "@/shared/ui/PronounceButton";
 import styles from "./WordsTable.module.css";
 
 type WordsTableProps = {
@@ -20,6 +21,7 @@ export function WordsTable({ words, category, subcategory }: WordsTableProps) {
       <table className={styles.table}>
         <thead>
           <tr>
+            <th></th>
             <th>Word</th>
             <th>Transcription</th>
             <th>Translation</th>
@@ -32,6 +34,9 @@ export function WordsTable({ words, category, subcategory }: WordsTableProps) {
 
             return (
               <tr key={`${word.word}-${index}`}>
+                <td className={styles.pronounceCell}>
+                  <PronounceButton word={word.word} />
+                </td>
                 <td className={known ? styles.known : undefined}>
                   {word.word}
                 </td>

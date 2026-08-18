@@ -99,6 +99,12 @@
   flex-shrink: 0;
 }
 
+.pronounceButton {
+  width: 22px;
+  height: 22px;
+  font-size: var(--font-size-sm);
+}
+
 .newBadge {
   padding: 1px var(--space-2);
   border-radius: var(--radius-full);
